@@ -2,143 +2,198 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f3eee4">
-  <meta name="description" content="Small Wins is a simple, distraction-free to-do list that saves your tasks right in your browser.">
-  <title>Small Wins — Today’s list</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23203c33'/%3E%3Cpath d='M18 33l9.5 9.5L46 22' fill='none' stroke='%23faf4e8' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050a14">
+  <meta name="description" content="Starfall Command — a StarCraft-inspired 3D real-time strategy game. Build a base, command an army and break the Hive.">
+  <title>Starfall Command — 3D RTS</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307111f'/%3E%3Cpath d='M32 9l6 17 17 6-17 6-6 17-6-17-17-6 17-6z' fill='%234fe3ff'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ff8a3d'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
 </head>
 <body>
-  <div class="page">
-    <div class="app">
+  <canvas id="game-canvas" aria-label="Starfall Command 3D battlefield"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
 
-      <aside class="sidebar" aria-label="Daily overview">
-        <a class="brand" id="brandLink" href="#" aria-label="Small Wins — add a new task">
-          <span class="brand__mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-              <path d="M5.5 12.4l4.2 4.2 8.8-9.2"/>
-            </svg>
-          </span>
-          <span class="brand__name">small wins</span>
-        </a>
-
-        <div class="sidebar__intro">
-          <p class="eyebrow sidebar__eyebrow" id="todayLabel">Today</p>
-          <p class="sidebar__headline">One thing<br class="sidebar__break"> at a time.</p>
-          <p class="sidebar__copy">A simple list for a clearer day — keep it light.</p>
+  <!-- ============================== IN-GAME HUD ============================== -->
+  <div id="hud" hidden>
+    <header id="topbar">
+      <div class="top-brand">
+        <span class="brand-glyph" aria-hidden="true">✦</span>
+        <div class="brand-text">
+          <strong>STARFALL <span>COMMAND</span></strong>
+          <small>OP 01 · BROKEN SKY</small>
         </div>
+      </div>
 
-        <div class="progress-card" id="progressCard" role="group" aria-label="Daily progress: no tasks yet">
-          <div class="progress-ring" aria-hidden="true">
-            <svg viewBox="0 0 84 84" focusable="false">
-              <circle class="progress-ring__track" cx="42" cy="42" r="34"></circle>
-              <circle class="progress-ring__value" id="progressRing" cx="42" cy="42" r="34" pathLength="100"></circle>
-            </svg>
-            <span class="progress-ring__number" id="progressPercent">0%</span>
-          </div>
-          <div class="progress-card__copy">
-            <p class="progress-card__title" id="progressTitle">Fresh page</p>
-            <p class="progress-card__sub" id="progressSub">Add a task to get started.</p>
-          </div>
+      <div class="resources" aria-label="Resources">
+        <div class="res res-crystal" title="Crystal — used for everything">
+          <span class="res-icon" data-icon="crystal"></span>
+          <span class="res-copy"><b id="resCrystal">200</b><small>CRYSTAL</small></span>
         </div>
-      </aside>
+        <div class="res res-plasma" title="Plasma — used for advanced units and structures">
+          <span class="res-icon" data-icon="plasma"></span>
+          <span class="res-copy"><b id="resPlasma">75</b><small>PLASMA</small></span>
+        </div>
+        <div class="res res-supply" id="supplyBox" title="Supply — build relays to raise the cap">
+          <span class="res-icon" data-icon="supply"></span>
+          <span class="res-copy"><b><span id="supplyUsed">6</span><i>/</i><span id="supplyCap">12</span></b><small>SUPPLY</small></span>
+        </div>
+        <div class="res-clock"><span id="gameClock">00:00</span></div>
+      </div>
 
-      <main class="main">
-        <header class="main__header">
-          <div class="main__heading">
-            <p class="eyebrow main__eyebrow">A little plan for the day</p>
-            <h1>What’s on your <em>list?</em></h1>
-            <p class="main__lead">Add it, tick it off, and get on with your day.</p>
-          </div>
-          <div class="header-art" aria-hidden="true">
-            <svg viewBox="0 0 80 80" focusable="false">
-              <circle cx="40" cy="40" r="38" fill="#fbf1df"/>
-              <circle cx="40" cy="40" r="13.5" fill="#e4603f"/>
-              <g fill="none" stroke="#203c33" stroke-width="2.5" stroke-linecap="round">
-                <path d="M40 14v6M40 60v6M14 40h6M60 40h6M21.6 21.6l4.3 4.3M54.1 54.1l4.3 4.3M58.4 21.6l-4.3 4.3M25.9 54.1l-4.3 4.3"/>
-              </g>
-              <circle cx="65" cy="16" r="4" fill="#e9b94e"/>
-            </svg>
-          </div>
-        </header>
+      <div class="top-actions">
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="Mute sound" title="Sound on/off">♪</button>
+        <button class="icon-btn" id="helpBtn" type="button" aria-label="Field manual" title="Field manual (F1)">?</button>
+        <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause game" title="Pause (P)">❚❚</button>
+      </div>
+    </header>
 
-        <form class="add-form" id="taskForm" autocomplete="off" novalidate>
-          <span class="add-form__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" focusable="false">
-              <path d="M12 5v14M5 12h14"/>
-            </svg>
-          </span>
-          <label class="sr-only" for="taskInput">Add a new task</label>
-          <input id="taskInput" name="task" type="text" maxlength="160" placeholder="What needs doing?" aria-describedby="taskHint" enterkeyhint="done">
-          <button class="add-form__submit" type="submit">Add task</button>
-        </form>
-        <p class="sr-only" id="taskHint">Press Enter or choose Add task. Tasks are saved automatically in this browser.</p>
+    <aside id="objectives" aria-label="Mission objectives">
+      <div class="obj-head"><span class="obj-dot"></span> PRIMARY OBJECTIVE</div>
+      <div class="obj-title">Destroy all Hive structures <b id="objCount">0 / 3</b></div>
+      <div class="obj-meta">
+        <span class="hive-pip" id="pip1"></span><span class="hive-pip" id="pip2"></span><span class="hive-pip" id="pip3"></span>
+        <span id="waveInfo">Next wave in 0:34</span>
+      </div>
+      <div class="obj-sub">Keep the Command Center alive.</div>
+    </aside>
 
-        <section class="tasks" aria-labelledby="tasksHeading">
-          <h2 class="sr-only" id="tasksHeading">Your tasks</h2>
-          <div class="toolbar">
-            <div class="filters" role="group" aria-label="Filter tasks">
-              <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All <span class="filter__count" data-count="all" aria-hidden="true">0</span></button>
-              <button class="filter" type="button" data-filter="active" aria-pressed="false">To do <span class="filter__count" data-count="active" aria-hidden="true">0</span></button>
-              <button class="filter" type="button" data-filter="completed" aria-pressed="false">Done <span class="filter__count" data-count="completed" aria-hidden="true">0</span></button>
-            </div>
-            <p class="task-summary" id="taskSummary" aria-hidden="true">No tasks yet</p>
-          </div>
+    <div id="alerts" aria-live="polite"></div>
+    <div id="mode-hint" hidden></div>
+    <div id="selection-box" hidden></div>
 
-          <div class="list-wrap" id="listWrap">
-            <ul class="task-list" id="taskList" aria-label="Tasks"></ul>
+    <div id="bottom-hud">
+      <section class="hud-panel minimap-panel" aria-label="Tactical map">
+        <div class="panel-label"><span>TACTICAL MAP</span><i>SECTOR K-7</i></div>
+        <div class="minimap-frame">
+          <canvas id="minimap" width="460" height="320"></canvas>
+          <span class="minimap-north">N</span>
+          <span class="minimap-scan"></span>
+        </div>
+      </section>
 
-            <div class="empty" id="emptyState">
-              <svg class="empty__art" viewBox="0 0 170 130" fill="none" aria-hidden="true" focusable="false">
-                <circle cx="85" cy="68" r="54" fill="#f7ead8"/>
-                <circle cx="126" cy="34" r="15" fill="#e4603f"/>
-                <g stroke="#e9b94e" stroke-width="2.6" stroke-linecap="round">
-                  <path d="M145 26l1.7 4.2 4.2 1.7-4.2 1.7-1.7 4.2-1.7-4.2-4.2-1.7 4.2-1.7z" fill="#e9b94e" stroke="none"/>
-                  <path d="M31 48c2.5-3 5.8-3.3 8.2-1.2M22 72c3.2-1.8 6.3-1.5 8.8.8"/>
-                </g>
-                <g transform="rotate(-5 85 70)">
-                  <rect x="47" y="34" width="82" height="78" rx="13" fill="#fffdf8" stroke="#d9cfbf" stroke-width="2.2"/>
-                  <rect x="65" y="26" width="46" height="16" rx="8" fill="#203c33"/>
-                  <circle cx="65" cy="59" r="6" fill="#203c33"/>
-                  <path d="M62.2 59.2l1.9 1.9 3.3-3.9" stroke="#fffdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                  <rect x="79" y="55.5" width="34" height="6" rx="3" fill="#dcd3c4"/>
-                  <circle cx="65" cy="78" r="6" fill="#f8e5dc" stroke="#dfad9a" stroke-width="1.6"/>
-                  <rect x="79" y="74.5" width="29" height="6" rx="3" fill="#e9e2d5"/>
-                  <circle cx="65" cy="97" r="6" fill="#f8e5dc" stroke="#dfad9a" stroke-width="1.6"/>
-                  <rect x="79" y="93.5" width="21" height="6" rx="3" fill="#e9e2d5"/>
-                </g>
-                <path d="M137 91c1.8-4 5.3-5.4 8.6-3.8" stroke="#e8b84a" stroke-width="2.6" stroke-linecap="round"/>
-              </svg>
-              <h3 class="empty__title" id="emptyTitle">A clean slate.</h3>
-              <p class="empty__text" id="emptyText">Add your first task above — even the smallest win counts.</p>
-            </div>
-          </div>
-        </section>
+      <section class="hud-panel selection-panel" id="selectionPanel" aria-live="off">
+        <div class="panel-label"><span>SELECTION</span><i id="selTag">NO SIGNAL</i></div>
+        <div id="selectionBody" class="selection-body"></div>
+      </section>
 
-        <footer class="main-footer">
-          <p class="save-note" id="saveNote">
-            <span class="save-dot" aria-hidden="true"></span>
-            <span id="saveNoteText">Saved on this device</span>
-          </p>
-          <button class="clear-btn" id="clearCompleted" type="button" disabled>Clear completed</button>
-        </footer>
-      </main>
-
+      <section class="hud-panel command-panel" aria-label="Commands">
+        <div class="panel-label"><span>COMMAND</span><i id="cmdTag">STANDBY</i></div>
+        <div id="commandCard" class="command-card"></div>
+      </section>
     </div>
+
+    <div id="tooltip" hidden></div>
   </div>
 
-  <div class="toast" id="toast">
-    <span id="toastMessage"></span>
-    <button class="toast__undo" id="toastUndo" type="button">Undo</button>
-  </div>
+  <!-- ============================== START SCREEN ============================== -->
+  <section id="start-screen" class="overlay start-overlay" aria-label="Start screen">
+    <div class="start-content">
+      <div class="start-kicker"><span></span> 3D REAL-TIME STRATEGY <span></span></div>
+      <h1 class="game-logo"><span>STARFALL</span><strong>COMMAND</strong></h1>
+      <p class="start-tagline">The frontier is burning. Take command, build your base, and break the Hive before it overruns the colony.</p>
 
-  <div class="sr-only" id="liveRegion" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="start-actions">
+        <button id="startBtn" class="cta-btn" type="button" aria-label="Start Game">
+          <span class="cta-edge" aria-hidden="true"></span>
+          <span class="cta-label">Start Game</span>
+          <span class="cta-arrow" aria-hidden="true">➤</span>
+        </button>
+        <div class="difficulty" role="group" aria-label="Threat level">
+          <span class="diff-label">THREAT LEVEL</span>
+          <button class="diff-btn is-active" type="button" data-difficulty="normal" aria-pressed="true">Normal</button>
+          <button class="diff-btn" type="button" data-difficulty="hard" aria-pressed="false">Hard</button>
+        </div>
+      </div>
 
-  <noscript>
-    <p class="noscript">Small Wins needs JavaScript to add and save your tasks. Please enable it and reload the page.</p>
-  </noscript>
+      <div class="start-grid">
+        <div class="start-brief">
+          <h3>YOUR MISSION</h3>
+          <p><b>01</b> Grow your economy with Harvesters and crystal fields.</p>
+          <p><b>02</b> Raise a Foundry, War Factory and a mixed army.</p>
+          <p><b>03</b> Destroy the Hive Spire and both Brood Pools.</p>
+        </div>
+        <div class="start-controls">
+          <h3>FIELD CONTROLS</h3>
+          <dl>
+            <dt>Arrows / Middle-drag</dt><dd>Pan camera</dd>
+            <dt>Wheel · Z / X</dt><dd>Zoom · Rotate</dd>
+            <dt>Left-click · Drag</dt><dd>Select units</dd>
+            <dt>Right-click</dt><dd>Move · Attack · Harvest</dd>
+            <dt>Q W E R T</dt><dd>Command hotkeys</dd>
+          </dl>
+        </div>
+      </div>
+      <p class="start-foot">STARFALL COMMAND · A StarCraft-inspired original sci-fi RTS · Mouse + keyboard recommended</p>
+    </div>
+    <div class="start-corner" aria-hidden="true"><span>BUILD 01.04</span><i></i><span>SECTOR K-7</span></div>
+  </section>
+
+  <!-- ============================== PAUSE SCREEN ============================== -->
+  <section id="pause-screen" class="overlay modal-overlay" hidden aria-label="Paused">
+    <div class="modal-panel">
+      <p class="modal-kicker">TACTICAL HOLD</p>
+      <h2 class="modal-title">PAUSED</h2>
+      <p class="modal-copy">The Hive will wait. Your colony stands ready.</p>
+      <div class="modal-buttons">
+        <button class="cta-btn compact" id="resumeBtn" type="button"><span class="cta-label">Resume</span><span class="cta-arrow" aria-hidden="true">➤</span></button>
+        <button class="ghost-btn" id="restartBtn" type="button">Restart Mission</button>
+        <button class="ghost-btn" id="menuBtn" type="button">Main Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== FIELD MANUAL ============================== -->
+  <section id="help-screen" class="overlay modal-overlay" hidden aria-label="Field manual">
+    <div class="modal-panel wide">
+      <p class="modal-kicker">FIELD MANUAL</p>
+      <h2 class="modal-title small">COMMANDER’S NOTES</h2>
+      <div class="manual-grid">
+        <div>
+          <h3>CONTROLS</h3>
+          <dl class="manual-list">
+            <dt>Arrows / Middle-drag</dt><dd>Pan the camera</dd>
+            <dt>Mouse wheel</dt><dd>Zoom in / out</dd>
+            <dt>Z / X</dt><dd>Rotate camera</dd>
+            <dt>Left-click / drag</dt><dd>Select unit or group</dd>
+            <dt>Right-click</dt><dd>Move, attack, harvest, set rally</dd>
+            <dt>Q W E R T</dt><dd>Use highlighted command buttons</dd>
+            <dt>A then click</dt><dd>Attack-move</dd>
+            <dt>S</dt><dd>Stop selected units</dd>
+            <dt>Shift + 1–5 / 1–5</dt><dd>Assign / recall control group</dd>
+            <dt>Space</dt><dd>Center camera on Command Center</dd>
+            <dt>P</dt><dd>Pause / resume</dd>
+          </dl>
+        </div>
+        <div>
+          <h3>HOW TO WIN</h3>
+          <p><b>Economy.</b> Harvesters bring crystal from blue fields. Right-click a green Plasma Vent with Harvesters selected to harvest plasma for advanced units.</p>
+          <p><b>Growth.</b> Select the Command Center to train Harvesters and deploy Supply Relays, a Foundry, a War Factory and Sentry Turrets.</p>
+          <p><b>Army.</b> Troopers are cheap; Juggernauts anchor the line; Wardens shell enemies from long range. Select units, then right-click an enemy to attack.</p>
+          <p><b>Victory.</b> Destroy all three Hive structures. Keep your Command Center alive — the Hive launches growing waves from the north-east.</p>
+        </div>
+      </div>
+      <div class="modal-buttons row">
+        <button class="cta-btn compact" id="helpCloseBtn" type="button"><span class="cta-label">Close Manual</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== END SCREEN ============================== -->
+  <section id="end-screen" class="overlay modal-overlay" hidden aria-label="Mission result">
+    <div class="modal-panel end-panel">
+      <p class="modal-kicker" id="endKicker">MISSION COMPLETE</p>
+      <h2 class="modal-title big" id="endTitle">VICTORY</h2>
+      <p class="modal-copy" id="endCopy">The Hive is broken. The colony will see another dawn.</p>
+      <div class="end-stats" id="endStats"></div>
+      <div class="modal-buttons row">
+        <button class="cta-btn compact" id="playAgainBtn" type="button"><span class="cta-label">Play Again</span><span class="cta-arrow" aria-hidden="true">➤</span></button>
+        <button class="ghost-btn" id="endMenuBtn" type="button">Main Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="rotate-note" hidden>Rotate to landscape for the best command view.</div>
+
+  <script type="module" src="js/game.js"></script>
 </body>
 </html>
