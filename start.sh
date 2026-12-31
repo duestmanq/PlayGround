@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Build the static todo app into PROJECT_DIR/dist, declare it as the deployment
-# output, and serve it in the foreground on PORT (default: 3000).
+# Build the static Starfall Command 3D RTS (starcraft/) into PROJECT_DIR/dist,
+# declare it as the deployment output, and serve it in the foreground on PORT
+# (default: 3000).
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -9,8 +10,13 @@ cd "$PROJECT_DIR"
 PORT="${PORT:-3000}"
 WEB_DIR="${OPENCODE_WEB_DIR:-/home/runner/work/_temp/omgithub-web}"
 RUNTIME_DIR="${RUNTIME_DIR:-/home/runner/work/_temp/omgithub-runtime}"
-SOURCE_DIR="$PROJECT_DIR/todo"
+SOURCE_DIR="$PROJECT_DIR/starcraft"
 DIST_DIR="$PROJECT_DIR/dist"
+REQUIRED_FILES=(
+  index.html styles.css
+  js/game.js js/world.js js/data.js js/models.js js/audio.js
+  vendor/three.module.min.js
+)
 DEPLOYMENT_OUTPUT="$WEB_DIR/deployment-output.json"
 
 timed() {
@@ -29,7 +35,7 @@ if (( PORT < 1 || PORT > 65535 )); then
   exit 1
 fi
 
-for file in index.html styles.css app.js; do
+for file in "${REQUIRED_FILES[@]}"; do
   if [[ ! -s "$SOURCE_DIR/$file" ]]; then
     echo "[start] Missing source file: $SOURCE_DIR/$file" >&2
     exit 1
@@ -40,15 +46,15 @@ if [[ ! -f "$RUNTIME_DIR/scripts/default-start.mjs" ]]; then
   exit 1
 fi
 
-# No npm dependencies: this is a dependency-free static project.
-echo "[start] No dependencies to install (plain HTML, CSS, and JavaScript)."
+# No npm dependencies: Three.js is vendored, everything else is plain ES modules.
+echo "[start] No dependencies to install (vendored Three.js + plain HTML/CSS/JS)."
 
 # Build: clean static output inside the project. Only deployable assets are copied.
 timed rm -rf "$DIST_DIR"
 timed mkdir -p "$DIST_DIR"
-timed cp "$SOURCE_DIR/index.html" "$SOURCE_DIR/styles.css" "$SOURCE_DIR/app.js" "$DIST_DIR/"
+timed cp -R "$SOURCE_DIR"/. "$DIST_DIR"/
 
-for file in index.html styles.css app.js; do
+for file in "${REQUIRED_FILES[@]}"; do
   if [[ ! -s "$DIST_DIR/$file" ]]; then
     echo "[start] Build did not produce $DIST_DIR/$file" >&2
     exit 1
