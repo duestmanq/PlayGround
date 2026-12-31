@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f3eee4">
+  <meta name="description" content="Small Wins is a simple, distraction-free to-do list that saves your tasks right in your browser.">
+  <title>Small Wins — Today’s list</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23203c33'/%3E%3Cpath d='M18 33l9.5 9.5L46 22' fill='none' stroke='%23faf4e8' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <div class="app">
+
+      <aside class="sidebar" aria-label="Daily overview">
+        <a class="brand" id="brandLink" href="#" aria-label="Small Wins — add a new task">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M5.5 12.4l4.2 4.2 8.8-9.2"/>
+            </svg>
+          </span>
+          <span class="brand__name">small wins</span>
+        </a>
+
+        <div class="sidebar__intro">
+          <p class="eyebrow sidebar__eyebrow" id="todayLabel">Today</p>
+          <p class="sidebar__headline">One thing<br class="sidebar__break"> at a time.</p>
+          <p class="sidebar__copy">A simple list for a clearer day — keep it light.</p>
+        </div>
+
+        <div class="progress-card" id="progressCard" role="group" aria-label="Daily progress: no tasks yet">
+          <div class="progress-ring" aria-hidden="true">
+            <svg viewBox="0 0 84 84" focusable="false">
+              <circle class="progress-ring__track" cx="42" cy="42" r="34"></circle>
+              <circle class="progress-ring__value" id="progressRing" cx="42" cy="42" r="34" pathLength="100"></circle>
+            </svg>
+            <span class="progress-ring__number" id="progressPercent">0%</span>
+          </div>
+          <div class="progress-card__copy">
+            <p class="progress-card__title" id="progressTitle">Fresh page</p>
+            <p class="progress-card__sub" id="progressSub">Add a task to get started.</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="main__header">
+          <div class="main__heading">
+            <p class="eyebrow main__eyebrow">A little plan for the day</p>
+            <h1>What’s on your <em>list?</em></h1>
+            <p class="main__lead">Add it, tick it off, and get on with your day.</p>
+          </div>
+          <div class="header-art" aria-hidden="true">
+            <svg viewBox="0 0 80 80" focusable="false">
+              <circle cx="40" cy="40" r="38" fill="#fbf1df"/>
+              <circle cx="40" cy="40" r="13.5" fill="#e4603f"/>
+              <g fill="none" stroke="#203c33" stroke-width="2.5" stroke-linecap="round">
+                <path d="M40 14v6M40 60v6M14 40h6M60 40h6M21.6 21.6l4.3 4.3M54.1 54.1l4.3 4.3M58.4 21.6l-4.3 4.3M25.9 54.1l-4.3 4.3"/>
+              </g>
+              <circle cx="65" cy="16" r="4" fill="#e9b94e"/>
+            </svg>
+          </div>
+        </header>
+
+        <form class="add-form" id="taskForm" autocomplete="off" novalidate>
+          <span class="add-form__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" focusable="false">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </span>
+          <label class="sr-only" for="taskInput">Add a new task</label>
+          <input id="taskInput" name="task" type="text" maxlength="160" placeholder="What needs doing?" aria-describedby="taskHint" enterkeyhint="done">
+          <button class="add-form__submit" type="submit">Add task</button>
+        </form>
+        <p class="sr-only" id="taskHint">Press Enter or choose Add task. Tasks are saved automatically in this browser.</p>
+
+        <section class="tasks" aria-labelledby="tasksHeading">
+          <h2 class="sr-only" id="tasksHeading">Your tasks</h2>
+          <div class="toolbar">
+            <div class="filters" role="group" aria-label="Filter tasks">
+              <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All <span class="filter__count" data-count="all" aria-hidden="true">0</span></button>
+              <button class="filter" type="button" data-filter="active" aria-pressed="false">To do <span class="filter__count" data-count="active" aria-hidden="true">0</span></button>
+              <button class="filter" type="button" data-filter="completed" aria-pressed="false">Done <span class="filter__count" data-count="completed" aria-hidden="true">0</span></button>
+            </div>
+            <p class="task-summary" id="taskSummary" aria-hidden="true">No tasks yet</p>
+          </div>
+
+          <div class="list-wrap" id="listWrap">
+            <ul class="task-list" id="taskList" aria-label="Tasks"></ul>
+
+            <div class="empty" id="emptyState">
+              <svg class="empty__art" viewBox="0 0 170 130" fill="none" aria-hidden="true" focusable="false">
+                <circle cx="85" cy="68" r="54" fill="#f7ead8"/>
+                <circle cx="126" cy="34" r="15" fill="#e4603f"/>
+                <g stroke="#e9b94e" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M145 26l1.7 4.2 4.2 1.7-4.2 1.7-1.7 4.2-1.7-4.2-4.2-1.7 4.2-1.7z" fill="#e9b94e" stroke="none"/>
+                  <path d="M31 48c2.5-3 5.8-3.3 8.2-1.2M22 72c3.2-1.8 6.3-1.5 8.8.8"/>
+                </g>
+                <g transform="rotate(-5 85 70)">
+                  <rect x="47" y="34" width="82" height="78" rx="13" fill="#fffdf8" stroke="#d9cfbf" stroke-width="2.2"/>
+                  <rect x="65" y="26" width="46" height="16" rx="8" fill="#203c33"/>
+                  <circle cx="65" cy="59" r="6" fill="#203c33"/>
+                  <path d="M62.2 59.2l1.9 1.9 3.3-3.9" stroke="#fffdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="79" y="55.5" width="34" height="6" rx="3" fill="#dcd3c4"/>
+                  <circle cx="65" cy="78" r="6" fill="#f8e5dc" stroke="#dfad9a" stroke-width="1.6"/>
+                  <rect x="79" y="74.5" width="29" height="6" rx="3" fill="#e9e2d5"/>
+                  <circle cx="65" cy="97" r="6" fill="#f8e5dc" stroke="#dfad9a" stroke-width="1.6"/>
+                  <rect x="79" y="93.5" width="21" height="6" rx="3" fill="#e9e2d5"/>
+                </g>
+                <path d="M137 91c1.8-4 5.3-5.4 8.6-3.8" stroke="#e8b84a" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
+              <h3 class="empty__title" id="emptyTitle">A clean slate.</h3>
+              <p class="empty__text" id="emptyText">Add your first task above — even the smallest win counts.</p>
+            </div>
+          </div>
+        </section>
+
+        <footer class="main-footer">
+          <p class="save-note" id="saveNote">
+            <span class="save-dot" aria-hidden="true"></span>
+            <span id="saveNoteText">Saved on this device</span>
+          </p>
+          <button class="clear-btn" id="clearCompleted" type="button" disabled>Clear completed</button>
+        </footer>
+      </main>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <span id="toastMessage"></span>
+    <button class="toast__undo" id="toastUndo" type="button">Undo</button>
+  </div>
+
+  <div class="sr-only" id="liveRegion" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <p class="noscript">Small Wins needs JavaScript to add and save your tasks. Please enable it and reload the page.</p>
+  </noscript>
+</body>
+</html>
