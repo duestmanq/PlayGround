@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3ede3">
+<meta name="description" content="A simple tip calculator: enter the bill, pick a tip, and split it between people.">
+<title>Tipsplit — Tip Calculator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23173b33'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='21' font-weight='700' text-anchor='middle' fill='%23e56b4a'%3E%25%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#f3ede3;
+    --card:#fcf9f3;
+    --ink:#1d2d28;
+    --muted:#69716a;
+    --line:#ddd6c8;
+    --forest:#173b33;
+    --cream:#f7f1e4;
+    --mint:#b9d6c6;
+    --coral:#e56b4a;
+    --coral-dark:#c0472a;
+    --coral-strong:#c4492b;
+  }
+  *{box-sizing:border-box}
+  html{color-scheme:light}
+  body{
+    margin:0;
+    min-height:100vh;
+    display:grid;
+    place-items:center;
+    padding:32px 20px;
+    background:
+      radial-gradient(640px 420px at 8% 6%,rgba(229,107,74,.13),transparent 65%),
+      radial-gradient(700px 500px at 95% 92%,rgba(23,59,51,.14),transparent 65%),
+      var(--paper);
+    color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:#f3c9b8}
+  :focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+
+  .card{
+    width:min(960px,100%);
+    display:grid;
+    grid-template-columns:1.06fr .94fr;
+    background:var(--card);
+    border:1px solid rgba(255,255,255,.7);
+    border-radius:30px;
+    overflow:hidden;
+    box-shadow:0 30px 70px -30px rgba(42,39,28,.34),0 2px 6px rgba(42,39,28,.05);
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .card{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+    @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  }
+
+  .panel,.result{min-width:0}
+  .panel{padding:42px 48px 46px}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:30px}
+  .mark{
+    display:grid;place-items:center;width:32px;height:32px;border-radius:10px;
+    background:var(--coral);color:#fff;font:700 19px/1 Georgia,"Times New Roman",serif;
+    transform:rotate(-6deg);box-shadow:0 4px 10px -2px rgba(229,107,74,.55);
+  }
+  .wordmark{font:700 21px/1 Georgia,"Times New Roman",serif;letter-spacing:-.02em;color:var(--forest)}
+  .eyebrow{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--coral-dark)}
+  h1{margin:0 0 12px;font:400 46px/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.035em;color:var(--ink)}
+  h1 em{font-style:italic;color:var(--forest)}
+  .lede{margin:0 0 28px;max-width:36ch;color:var(--muted);font-size:14.5px;line-height:1.55;text-wrap:balance}
+
+  fieldset{border:0;padding:0;margin:0;min-width:0}
+  .field{margin-bottom:18px}
+  .field:last-child{margin-bottom:0}
+  .field > label,.tip-field legend{
+    display:block;margin-bottom:8px;padding:0;
+    font-size:12.5px;font-weight:650;letter-spacing:.01em;color:var(--ink);
+  }
+  input{font-family:inherit}
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]{-moz-appearance:textfield;appearance:textfield}
+
+  .money-input,.custom-tip,.stepper{
+    background:#fff;border:1.5px solid var(--line);
+    transition:border-color .18s,box-shadow .18s,background .18s;
+  }
+  .money-input:focus-within,.custom-tip:focus-within,.stepper:focus-within{
+    border-color:var(--forest);box-shadow:0 0 0 4px rgba(23,59,51,.1);
+  }
+  .money-input{display:flex;align-items:center;gap:8px;height:56px;padding:0 16px;border-radius:14px}
+  .money-input span{font:600 20px/1 Georgia,"Times New Roman",serif;color:var(--muted)}
+  .money-input input{
+    flex:1;min-width:0;border:0;outline:0;background:transparent;
+    font-size:22px;font-weight:700;letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums;
+  }
+  .money-input input::placeholder{color:var(--muted);font-weight:500}
+
+  .tip-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(76px,1.25fr);gap:8px;min-width:0}
+  .tip-btn{
+    height:46px;padding:0;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);
+    font:600 14px/1 inherit;cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s,transform .1s,box-shadow .15s;
+  }
+  .tip-btn:hover{border-color:#b6c5bd;background:#f6faf7}
+  .tip-btn:active{transform:translateY(1px)}
+  .tip-btn[aria-pressed="true"]{
+    background:var(--coral-strong);border-color:var(--coral-strong);color:#fff;
+    box-shadow:0 6px 14px -6px rgba(196,73,43,.65);
+  }
+  .custom-tip{display:flex;align-items:center;min-width:0;height:46px;padding:0 9px 0 4px;border-radius:12px;overflow:hidden}
+  .custom-tip.active{border-color:var(--coral);background:#fff8f4}
+  .custom-tip.active span{color:var(--coral-dark)}
+  .custom-tip input{
+    flex:1;min-width:0;width:100%;padding:0 0 0 6px;border:0;outline:0;background:transparent;
+    font-size:14px;font-weight:600;color:var(--ink);text-align:center;font-variant-numeric:tabular-nums;
+  }
+  .custom-tip input::placeholder{color:var(--muted);font-weight:500}
+  .custom-tip span{padding-left:1px;font-size:12px;font-weight:700;color:var(--muted);transition:color .15s}
+
+  .stepper{display:flex;align-items:center;height:52px;border-radius:14px;overflow:hidden}
+  .stepper button{
+    width:54px;height:100%;border:0;background:transparent;color:var(--forest);
+    font:500 24px/1 inherit;cursor:pointer;transition:background .15s,color .15s;
+  }
+  .stepper button:hover:not(:disabled){background:#eff5f1;color:var(--coral-dark)}
+  .stepper button:active:not(:disabled){background:#e5efe9}
+  .stepper button:disabled{opacity:.28;cursor:not-allowed}
+  .stepper button:focus-visible{outline-offset:-4px;border-radius:9px}
+  .stepper input{
+    flex:1;min-width:0;width:100%;height:100%;border:0;outline:0;background:transparent;
+    text-align:center;font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;
+  }
+
+  .result{
+    position:relative;overflow:hidden;
+    display:flex;flex-direction:column;
+    padding:44px 46px 40px;
+    background:
+      radial-gradient(120% 90% at 100% 0%,rgba(78,135,113,.38),transparent 55%),
+      linear-gradient(155deg,#1d473c 0%,#14372f 58%,#0d2923 100%);
+    color:var(--cream);
+  }
+  .result::before,.result::after{
+    content:"";position:absolute;border-radius:50%;pointer-events:none;
+  }
+  .result::before{width:320px;height:320px;top:-150px;right:-130px;border:1px solid rgba(247,241,228,.12)}
+  .result::after{width:190px;height:190px;top:-80px;right:-60px;border:1px solid rgba(247,241,228,.07)}
+  .result > *{position:relative;z-index:1}
+  .result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+  .result h2{
+    display:flex;align-items:center;gap:8px;margin:0;
+    font-size:11.5px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--mint);
+  }
+  .result h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(229,107,74,.16)}
+  .people-pill{
+    padding:6px 10px;border:1px solid rgba(247,241,228,.13);border-radius:999px;
+    background:rgba(247,241,228,.1);font-size:12px;font-weight:600;white-space:nowrap;
+  }
+  .amount{
+    margin:0 0 10px;overflow-wrap:anywhere;
+    font:400 clamp(48px,5.2vw,68px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;
+    color:#fffaf0;font-variant-numeric:tabular-nums;
+  }
+  .amount.md{font-size:clamp(36px,4vw,50px)}
+  .amount.sm{font-size:clamp(28px,3.4vw,38px)}
+  .sub{margin:0 0 30px;font-size:13px;color:rgba(247,241,228,.64);font-variant-numeric:tabular-nums}
+  .breakdown{margin:0 0 8px;padding:0;display:grid}
+  .breakdown div{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:13px 0;border-bottom:1px dashed rgba(247,241,228,.16);font-size:14px;
+  }
+  .breakdown dt{display:flex;align-items:center;gap:8px;color:rgba(247,241,228,.7)}
+  .breakdown dd{margin:0;font-weight:600;color:var(--cream);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rate{
+    padding:3px 7px;border-radius:999px;background:rgba(185,214,198,.13);
+    font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--mint);font-variant-numeric:tabular-nums;
+  }
+  .breakdown .total{padding:16px 0 0;border-bottom:0}
+  .breakdown .total dt{font-size:15px;font-weight:600;color:var(--cream)}
+  .breakdown .total dd{font:400 25px/1 Georgia,"Times New Roman",serif;letter-spacing:-.02em;color:#fffaf0}
+  .fine{margin:auto 0 0;padding-top:22px;font-size:12px;line-height:1.5;color:rgba(247,241,228,.62)}
+
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+
+  @media (max-width:780px){
+    body{padding:12px 14px;align-items:start}
+    .card{grid-template-columns:1fr;max-width:520px;margin:0 auto;border-radius:26px}
+    .panel{padding:22px 24px}
+    .brand{margin-bottom:16px}
+    h1{margin-bottom:10px;font-size:36px}
+    .lede{margin-bottom:16px;max-width:none}
+    .field{margin-bottom:12px}
+    .field > label,.tip-field legend{margin-bottom:6px}
+    .money-input{height:52px}
+    .tip-btn,.custom-tip{height:44px}
+    .stepper{height:48px}
+    .result{padding:24px 24px 22px}
+    .result-head{margin-bottom:14px}
+    .amount{font-size:52px}
+    .amount.md{font-size:42px}
+    .amount.sm{font-size:32px}
+    .sub{margin-bottom:16px}
+    .breakdown div{padding:11px 0}
+    .breakdown .total{padding-top:13px}
+    .fine{padding-top:12px}
+  }
+  @media (max-width:380px){
+    .panel{padding:22px 20px}
+    .result{padding:24px 20px 22px}
+    .tip-row{gap:4px;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(70px,1.3fr)}
+    .custom-tip{padding:0 7px 0 2px}
+    .custom-tip input{padding-left:0;font-size:13px}
+    .result-head{gap:8px}
+    .result h2{font-size:10.5px;letter-spacing:.13em}
+    .people-pill{padding:5px 8px;font-size:11.5px}
+    h1{font-size:36px}
+    .amount{font-size:50px}
+  }
+</style>
+</head>
+<body>
+<main class="card">
+  <section class="panel" aria-labelledby="title">
+    <header class="brand">
+      <span class="mark" aria-hidden="true">%</span>
+      <span class="wordmark">tipsplit</span>
+    </header>
+
+    <p class="eyebrow">Tip calculator</p>
+    <h1 id="title">Good food,<br><em>fair split.</em></h1>
+    <p class="lede">Pop in the bill, pick a tip, and split it.</p>
+
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="bill">Bill amount</label>
+        <div class="money-input">
+          <span aria-hidden="true">$</span>
+          <input id="bill" name="bill" type="number" inputmode="decimal" min="0" step="0.01" value="50" placeholder="0.00" autocomplete="off">
+        </div>
+      </div>
+
+      <fieldset class="field tip-field">
+        <legend>Tip</legend>
+        <div class="tip-row">
+          <button type="button" class="tip-btn" data-tip="15" aria-pressed="false">15%</button>
+          <button type="button" class="tip-btn" data-tip="18" aria-pressed="true">18%</button>
+          <button type="button" class="tip-btn" data-tip="20" aria-pressed="false">20%</button>
+          <button type="button" class="tip-btn" data-tip="25" aria-pressed="false">25%</button>
+          <label class="custom-tip">
+            <span class="sr-only">Custom tip percentage</span>
+            <input id="customTip" type="number" inputmode="decimal" min="0" max="100" step="0.5" placeholder="Other" autocomplete="off">
+            <span aria-hidden="true">%</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="people">People</label>
+        <div class="stepper">
+          <button type="button" id="minus" aria-label="Remove one person">−</button>
+          <input id="people" name="people" type="number" inputmode="numeric" min="1" max="50" step="1" value="2" autocomplete="off">
+          <button type="button" id="plus" aria-label="Add one person">+</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="result" aria-labelledby="resultTitle">
+    <div class="result-head">
+      <h2 id="resultTitle">Each person pays</h2>
+      <span class="people-pill" id="peoplePill">2 people</span>
+    </div>
+    <p class="amount" id="perPerson">$29.50</p>
+    <p class="sub" id="perNote">$59.00 total ÷ 2 people</p>
+
+    <dl class="breakdown">
+      <div><dt>Bill</dt><dd id="billOut">$50.00</dd></div>
+      <div><dt>Tip <span class="rate" id="tipRate">18%</span></dt><dd id="tipOut">$9.00</dd></div>
+      <div class="total"><dt>Total</dt><dd id="totalOut">$59.00</dd></div>
+    </dl>
+    <p class="fine">Tip is calculated on the bill before tax.</p>
+  </section>
+</main>
+<p class="sr-only" id="announce" role="status" aria-live="polite"></p>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const bill = $('bill'), customTip = $('customTip'), people = $('people');
+  const minus = $('minus'), plus = $('plus'), form = $('form');
+  const perPerson = $('perPerson'), perNote = $('perNote'), peoplePill = $('peoplePill');
+  const billOut = $('billOut'), tipOut = $('tipOut'), totalOut = $('totalOut'), tipRate = $('tipRate');
+  const announce = $('announce'), customWrap = customTip.closest('.custom-tip');
+  const tipButtons = [...document.querySelectorAll('.tip-btn')];
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const MAX_PEOPLE = 50, MAX_TIP = 100;
+  let tip = 18;
+
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+  const plural = n => n === 1 ? '1 person' : `${n} people`;
+
+  function setPressed(active) {
+    tipButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tip === active)));
+  }
+
+  function peopleCount() {
+    const n = Math.floor(Number(people.value));
+    return Number.isFinite(n) ? clamp(n, 1, MAX_PEOPLE) : 1;
+  }
+
+  function update() {
+    const rawBill = Number(bill.value);
+    const b = Number.isFinite(rawBill) && rawBill > 0 ? rawBill : 0;
+    const p = peopleCount();
+    const t = clamp(Number.isFinite(tip) ? tip : 0, 0, MAX_TIP);
+    const tipAmount = b * t / 100;
+    const total = b + tipAmount;
+    const each = total / p;
+    const eachText = money.format(each);
+    const totalText = money.format(total);
+    const tipText = money.format(tipAmount);
+
+    perPerson.textContent = eachText;
+    perPerson.classList.toggle('md', eachText.length > 9 && eachText.length <= 13);
+    perPerson.classList.toggle('sm', eachText.length > 13);
+    perNote.textContent = `${totalText} total ÷ ${plural(p)}`;
+    peoplePill.textContent = plural(p);
+    billOut.textContent = money.format(b);
+    tipOut.textContent = tipText;
+    totalOut.textContent = totalText;
+    tipRate.textContent = `${Math.round(t * 100) / 100}%`;
+
+    minus.disabled = p <= 1;
+    plus.disabled = p >= MAX_PEOPLE;
+    customWrap.classList.toggle('active', customTip.value !== '');
+    announce.textContent = `${plural(p)}: ${eachText} each. Total ${totalText}, including ${tipText} tip.`;
+  }
+
+  tipButtons.forEach(btn => btn.addEventListener('click', () => {
+    tip = Number(btn.dataset.tip);
+    customTip.value = '';
+    setPressed(btn.dataset.tip);
+    update();
+  }));
+
+  customTip.addEventListener('input', () => {
+    const raw = customTip.value;
+    const n = Number(raw);
+    tip = raw === '' ? 0 : Number.isFinite(n) ? clamp(n, 0, MAX_TIP) : 0;
+    setPressed(null);
+    update();
+  });
+
+  customTip.addEventListener('blur', () => {
+    if (customTip.value !== '') {
+      const n = Number(customTip.value);
+      customTip.value = String(clamp(Number.isFinite(n) ? n : 0, 0, MAX_TIP));
+      update();
+    }
+  });
+
+  bill.addEventListener('input', update);
+  bill.addEventListener('blur', () => {
+    if (bill.value !== '' && Number(bill.value) < 0) bill.value = '0';
+    update();
+  });
+
+  function stepPeople(delta) {
+    people.value = clamp(peopleCount() + delta, 1, MAX_PEOPLE);
+    update();
+  }
+  minus.addEventListener('click', () => stepPeople(-1));
+  plus.addEventListener('click', () => stepPeople(1));
+  people.addEventListener('input', update);
+  people.addEventListener('blur', () => {
+    people.value = peopleCount();
+    update();
+  });
+
+  form.addEventListener('submit', e => e.preventDefault());
+  update();
+})();
+</script>
+</body>
+</html>
