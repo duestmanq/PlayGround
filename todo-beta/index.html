@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090a0f">
+  <meta name="description" content="todo-beta is a quiet, local-first todo list. Add tasks, check them off, and they stay saved in your browser.">
+  <title>todo-beta — A quieter way to get things done</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="todo-beta home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5.5 12.5 10 17l8.5-10"/>
+        </svg>
+      </span>
+      <span class="brand-name">todo<span class="brand-dot">.</span></span>
+      <span class="brand-tag">beta</span>
+    </a>
+
+    <div class="save-pill" id="save-pill" role="status" aria-live="polite" title="Tasks are saved in this browser">
+      <span class="save-dot" aria-hidden="true"></span>
+      <span id="save-text">Saved to this device</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">
+        <span class="eyebrow-line" aria-hidden="true"></span>
+        <span id="today-label">Today</span>
+      </p>
+
+      <h1 class="hero-title" id="page-title">Make room for <em>what matters.</em></h1>
+
+      <p class="lede">A quiet place to collect your thoughts and get things done. No sign-ups, no noise — just your day, one task at a time.</p>
+
+      <div class="shortcut-hint" aria-hidden="true">
+        <kbd>/</kbd><span>to add a task</span>
+        <span class="hint-sep"></span>
+        <kbd>↵</kbd><span>to save it</span>
+      </div>
+
+      <aside class="momentum" aria-label="Daily progress">
+        <div class="progress-ring" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <defs>
+              <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFD08F"/>
+                <stop offset="52%" stop-color="#FF9A72"/>
+                <stop offset="100%" stop-color="#FF6F80"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="32" cy="32" r="26"/>
+            <circle class="ring-meter" id="ring-meter" cx="32" cy="32" r="26"/>
+          </svg>
+          <span class="progress-value" id="progress-percent">0%</span>
+        </div>
+        <div class="momentum-copy">
+          <p class="overline">Today’s momentum</p>
+          <p class="momentum-title" id="progress-title">A clear page</p>
+          <p class="momentum-note" id="progress-note">Add a task above to get started.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="board" aria-labelledby="board-title">
+      <span class="board-shine" aria-hidden="true"></span>
+
+      <header class="board-head">
+        <div>
+          <p class="overline">Your list</p>
+          <h2 id="board-title">Things to do</h2>
+        </div>
+        <span class="open-pill" id="open-pill">
+          <span class="open-dot" aria-hidden="true"></span>
+          <span id="open-count">0 open</span>
+        </span>
+      </header>
+
+      <form class="composer" id="task-form" novalidate autocomplete="off">
+        <label class="sr-only" for="task-input">New task</label>
+        <span class="composer-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        <input
+          id="task-input"
+          name="task"
+          type="text"
+          placeholder="What needs doing?"
+          maxlength="140"
+          autocomplete="off"
+          autocapitalize="sentences"
+          enterkeyhint="done"
+          spellcheck="true"
+          aria-describedby="form-message"
+        >
+        <button class="add-button" type="submit">
+          <span>Add task</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+        <p class="sr-only" id="form-message" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">
+            All <span class="filter-count" data-count="all">0</span>
+          </button>
+          <button class="filter" type="button" data-filter="active" aria-pressed="false">
+            Active <span class="filter-count" data-count="active">0</span>
+          </button>
+          <button class="filter" type="button" data-filter="completed" aria-pressed="false">
+            Done <span class="filter-count" data-count="completed">0</span>
+          </button>
+        </div>
+        <button class="clear-button" id="clear-completed" type="button" hidden>
+          <span class="clear-long">Clear completed</span><span class="clear-short">Clear done</span>
+        </button>
+      </div>
+
+      <div class="list-wrap">
+        <ul class="task-list" id="task-list" aria-labelledby="board-title"></ul>
+
+        <div class="empty" id="empty-state" hidden>
+          <svg class="empty-art" viewBox="0 0 148 108" fill="none" aria-hidden="true">
+            <ellipse cx="74" cy="98" rx="38" ry="6" fill="#000" opacity=".32"/>
+            <circle cx="74" cy="54" r="42" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="1.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+            <circle cx="74" cy="54" r="30" fill="#FFA273" fill-opacity=".1" stroke="#FFA678" stroke-opacity=".34" stroke-width="1.5"/>
+            <circle cx="74" cy="54" r="23" fill="#0D0F16" fill-opacity=".72" stroke="#FFFFFF" stroke-opacity=".08"/>
+            <path d="M63.5 54.5 71 62l13.5-16" stroke="#FFB981" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M26 29c.8 3.4 1.9 4.5 5.2 5.3-3.3.8-4.4 1.9-5.2 5.3-.8-3.4-1.9-4.5-5.2-5.3 3.3-.8 4.4-1.9 5.2-5.3Z" fill="#FFC28C"/>
+            <circle cx="119" cy="34" r="3" fill="#8E84FF"/>
+            <path d="M114 73c.5 2.2 1.2 2.9 3.4 3.4-2.2.5-2.9 1.2-3.4 3.4-.5-2.2-1.2-2.9-3.4-3.4 2.2-.5 2.9-1.2 3.4-3.4Z" fill="#FFA986" opacity=".75"/>
+            <circle cx="39" cy="83" r="2" fill="#FFFFFF" fill-opacity=".26"/>
+            <circle cx="105" cy="17" r="1.5" fill="#FFFFFF" fill-opacity=".3"/>
+          </svg>
+          <h3 id="empty-title">A blank page.</h3>
+          <p id="empty-text">Add your first task above — small steps count.</p>
+        </div>
+      </div>
+
+      <footer class="board-foot">
+        <span id="footer-summary">No tasks yet</span>
+        <span class="foot-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/>
+            <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>
+          </svg>
+          Stored in this browser
+        </span>
+      </footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="toast-text" id="toast-text"></span>
+    <button class="toast-undo" id="toast-undo" type="button">Undo</button>
+  </div>
+
+  <div class="sr-only" id="live-region" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
