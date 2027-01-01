@@ -1,1 +1,0 @@
-{"root":["./src/accounts.ts","./src/budgets.ts","./src/categories.ts","./src/charts.ts","./src/filters.ts","./src/importExport.ts","./src/keyboardShortcuts.ts","./src/main.ts","./src/recurring.ts","./src/search.ts","./src/storage.ts","./src/themes.ts","./src/transactions.ts","./src/types.ts"],"version":"5.9.3"}
