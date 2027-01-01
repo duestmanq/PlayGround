@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sola is a calm, simple to-do list for the day. Add tasks, tick them off, and pick up where you left off — everything is saved in your browser.">
+  <meta name="theme-color" content="#173A32">
+  <title>Sola — A calmer to-do list</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="app-shell" aria-labelledby="app-title">
+    <aside class="sidebar" aria-label="Daily overview">
+      <div class="sun-disc" aria-hidden="true"></div>
+      <span class="orbit orbit-one" aria-hidden="true"></span>
+      <span class="orbit orbit-two" aria-hidden="true"></span>
+
+      <header class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="16" cy="16" r="5.8" fill="currentColor"/>
+          <g stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+            <path d="M16 3.2v3.6M16 25.2v3.6M3.2 16h3.6M25.2 16h3.6"/>
+            <path d="M6.96 6.96l2.55 2.55M22.49 22.49l2.55 2.55M25.04 6.96l-2.55 2.55M9.51 22.49l-2.55 2.55"/>
+          </g>
+        </svg>
+        <span class="brand-name">sola<span aria-hidden="true">.</span></span>
+      </header>
+
+      <div class="sidebar-hero">
+        <p class="sidebar-date" id="sidebar-date">Today</p>
+        <h1 class="sidebar-title" id="app-title">A little less <em>to carry.</em></h1>
+        <p class="sidebar-copy">A quiet place for everything you’d like to get done today — and a gentle nudge when you do.</p>
+      </div>
+
+      <section class="progress-card" aria-label="Daily progress">
+        <div class="progress-ring" id="progress-ring" role="img" aria-label="No tasks completed yet">
+          <svg viewBox="0 0 60 60" aria-hidden="true" focusable="false">
+            <circle class="progress-track" cx="30" cy="30" r="25"/>
+            <circle class="progress-fill" id="progress-fill" cx="30" cy="30" r="25"/>
+          </svg>
+          <span class="progress-percent" id="progress-percent" aria-hidden="true">0%</span>
+        </div>
+        <div class="progress-copy">
+          <p class="progress-title" id="progress-title">A fresh page</p>
+          <p class="progress-note" id="progress-note">Add your first task when you’re ready.</p>
+        </div>
+      </section>
+
+      <p class="sidebar-note">Small steps still move you forward.</p>
+    </aside>
+
+    <section class="main-panel" aria-label="Today’s to-do list">
+      <header class="main-header">
+        <div>
+          <p class="main-kicker">Make today lighter</p>
+          <h2 class="main-title">Today’s list</h2>
+        </div>
+        <div class="header-badge is-empty" id="header-badge">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span id="header-badge-text">Nothing yet</span>
+        </div>
+      </header>
+
+      <div class="add-wrap">
+        <form class="add-form" id="task-form" novalidate autocomplete="off">
+          <div class="input-shell">
+            <svg class="input-sparkle" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+              <path d="M10 2.2l1.65 4.55a2 2 0 0 0 1.18 1.18L17.38 9.6l-4.55 1.65a2 2 0 0 0-1.18 1.18L10 16.98l-1.65-4.55a2 2 0 0 0-1.18-1.18L2.62 9.6l4.55-1.65a2 2 0 0 0 1.18-1.18L10 2.2z" fill="currentColor"/>
+              <path d="M16.2 2.1l.55 1.5 1.5.55-1.5.55-.55 1.5-.55-1.5-1.5-.55 1.5-.55.55-1.5z" fill="currentColor" opacity=".65"/>
+            </svg>
+            <label class="sr-only" for="task-input">New task</label>
+            <input
+              class="task-input"
+              id="task-input"
+              name="task"
+              type="text"
+              placeholder="Add a task…"
+              maxlength="120"
+              autocomplete="off"
+              autocapitalize="sentences"
+              spellcheck="false"
+              aria-describedby="form-error"
+            >
+          </div>
+          <button class="add-button" type="submit" aria-label="Add task">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+              <path d="M10 4.2v11.6M4.2 10h11.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+            <span class="add-label">
+              <span class="add-long">Add task</span>
+              <span class="add-short" aria-hidden="true">Add</span>
+            </span>
+          </button>
+        </form>
+        <p class="form-error" id="form-error" role="alert"></p>
+      </div>
+
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">
+            All <span class="filter-count" data-count="all">0</span>
+          </button>
+          <button class="filter-btn" type="button" data-filter="active" aria-pressed="false">
+            To do <span class="filter-count" data-count="active">0</span>
+          </button>
+          <button class="filter-btn" type="button" data-filter="done" aria-pressed="false">
+            Done <span class="filter-count" data-count="done">0</span>
+          </button>
+        </div>
+        <button class="clear-btn" id="clear-completed" type="button" aria-label="Clear completed tasks" disabled>
+          <span class="clear-long">Clear completed</span><span class="clear-short" aria-hidden="true">Clear</span>
+        </button>
+      </div>
+
+      <div class="list-area is-empty" id="list-area">
+        <ul class="task-list" id="task-list" aria-label="Tasks" hidden></ul>
+
+        <div class="empty-state" id="empty-state">
+          <svg class="empty-art" viewBox="0 0 132 100" fill="none" aria-hidden="true" focusable="false">
+            <circle cx="66" cy="53" r="39" fill="#F3E7D2"/>
+            <circle cx="66" cy="53" r="28" fill="#F4B94C"/>
+            <circle cx="57" cy="45" r="17" fill="#F9CE72" opacity=".62"/>
+            <g stroke="#B87342" stroke-width="2.4" stroke-linecap="round">
+              <path d="M66 9V3"/>
+              <path d="M37.5 20.5l-4.2-4.3"/>
+              <path d="M94.5 20.5l4.2-4.3"/>
+              <path d="M22 53h-6"/>
+              <path d="M110 53h6"/>
+            </g>
+            <path d="M14 80c10-4 17-4 26 0s17 4 26 0 17-4 26 0 17 4 26 0" stroke="#234C40" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M20 90h92" stroke="#DDD4C5" stroke-width="2" stroke-linecap="round"/>
+            <path d="M99 32l1.6 4.4 4.4 1.6-4.4 1.6L99 44l-1.6-4.4-4.4-1.6 4.4-1.6L99 32z" fill="#FBF8F2"/>
+            <circle cx="27" cy="34" r="2.4" fill="#E87754"/>
+          </svg>
+          <h3 class="empty-title" id="empty-title">A clear page.</h3>
+          <p class="empty-copy" id="empty-copy">Add your first task above and take it one small step at a time.</p>
+        </div>
+      </div>
+
+      <footer class="list-footer">
+        <span class="items-left" id="items-left">No tasks yet</span>
+        <span class="save-status" id="save-status">
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
+            <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M5.8 9.2l2.1 2.1 4.3-4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="save-status-text">Saved on this device</span>
+        </span>
+      </footer>
+    </section>
+  </main>
+
+  <template id="task-template">
+    <li class="task-item">
+      <label class="check">
+        <input class="task-checkbox" type="checkbox">
+        <span class="check-box" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" focusable="false">
+            <path d="M3.2 8.4l3 3a.7.7 0 0 0 1 0l5.4-6.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </label>
+      <span class="task-text" title="Double-click to edit"></span>
+      <button class="delete-btn" type="button" title="Delete task">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M5 7h14M9.2 7V5.3c0-.7.6-1.3 1.3-1.3h3c.7 0 1.3.6 1.3 1.3V7M7.2 7l.8 11a1.9 1.9 0 0 0 1.9 1.8h4.2a1.9 1.9 0 0 0 1.9-1.8l.8-11M10.2 11v4.8M13.8 11v4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </li>
+  </template>
+
+  <div class="sr-only" id="live-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <p class="noscript-note">Sola needs JavaScript to keep your list. Please enable it in your browser and reload the page.</p>
+  </noscript>
+</body>
+</html>
