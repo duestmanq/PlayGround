@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lucky Six — Roll the Dice</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--cream:#f4edd8;--gold:#f2c45f;--ink:#122d28;--muted:#a9c4bb}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--cream);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.055) 1px,transparent 1.5px) 0 0/22px 22px,
+      radial-gradient(900px 640px at 50% 36%,#1d594e,#103a33 48%,#07221e 100%)}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 180px 40px rgba(0,0,0,.42)}
+  .app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh;width:min(1120px,100%);margin:auto;padding:28px 40px 24px}
+  header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(244,237,216,.5)}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--cream);font-weight:700;letter-spacing:.22em}
+  .brand i{width:9px;height:9px;border-radius:2px;background:var(--gold);transform:rotate(45deg)}
+  main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 0}
+  .eyebrow{display:flex;align-items:center;gap:14px;margin:0 0 20px;color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.26em;text-transform:uppercase}
+  .eyebrow::before,.eyebrow::after{content:"";width:30px;height:1px;background:rgba(242,196,95,.5)}
+  h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(48px,7vw,88px);line-height:.95;letter-spacing:-.045em}
+  h1 em{color:var(--gold);font-weight:400}
+  .sub{margin:16px 0 0;color:var(--muted);font-size:15px;letter-spacing:.02em}
+  .felt{position:relative;display:grid;place-items:center;width:300px;height:252px;margin-top:6px}
+  .felt::before,.felt::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+  .felt::before{width:284px;height:284px;border:1px solid rgba(244,237,216,.14);background:radial-gradient(circle,rgba(0,0,0,.18),transparent 68%);box-shadow:0 0 0 16px rgba(244,237,216,.025)}
+  .felt::after{width:228px;height:228px;border:1px solid rgba(244,237,216,.08)}
+  .shade{position:absolute;bottom:19px;width:158px;height:22px;border-radius:50%;background:rgba(0,0,0,.62);filter:blur(11px);opacity:.65}
+  .die{position:relative;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:160px;aspect-ratio:1;padding:21px;border-radius:27px;transform:rotate(-7deg);
+    background:linear-gradient(145deg,#fffaf0,#f3ead4 55%,#e5d8bd);border:1px solid #d9cdb2;
+    box-shadow:0 9px 0 #cdc1a5,0 10px 0 #b7ab8f,0 30px 32px -10px rgba(0,0,0,.62),inset 0 2px 2px rgba(255,255,255,.9),inset 0 -3px 6px rgba(110,90,50,.16)}
+  .die i{display:block;width:72%;aspect-ratio:1;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3d5a52,#0f2a25 72%);box-shadow:inset 0 2px 3px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.7)}
+  .die i.r{background:radial-gradient(circle at 35% 30%,#f07860,#b52d1f 72%);box-shadow:inset 0 2px 3px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.7)}
+  .die.rolling{animation:roll .72s cubic-bezier(.3,0,.3,1)}
+  .die.rolling .shade{animation:shade .72s ease-in-out}
+  @keyframes roll{
+    0%{transform:rotate(-7deg)}
+    22%{transform:translateY(-44px) rotate(20deg) scale(1.03)}
+    48%{transform:translateY(0) rotate(-19deg) scale(.97,1.02)}
+    68%{transform:translateY(-16px) rotate(9deg)}
+    86%{transform:translateY(0) rotate(-11deg) scale(1.01)}
+    100%{transform:rotate(-7deg)}
+  }
+  @keyframes shade{
+    0%,100%{transform:scale(1);opacity:.65}
+    22%{transform:scale(.58);opacity:.28}
+    48%{transform:scale(1.12);opacity:.82}
+    68%{transform:scale(.82);opacity:.42}
+    86%{transform:scale(1.05);opacity:.75}
+  }
+  .controls{display:flex;flex-direction:column;align-items:center;gap:15px;margin-top:4px}
+  button{display:inline-flex;align-items:center;gap:16px;padding:11px 12px 11px 28px;border:0;border-radius:999px;cursor:pointer;color:var(--ink);
+    background:linear-gradient(180deg,#ffd97f,#efba4d);font:700 16px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.01em;
+    box-shadow:0 5px 0 #ad7f2b,0 20px 30px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .15s,box-shadow .15s,filter .15s}
+  button:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 7px 0 #ad7f2b,0 24px 34px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.6)}
+  button:active{transform:translateY(4px);box-shadow:0 1px 0 #ad7f2b,0 8px 14px -6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+  button:focus-visible{outline:2px solid #fff3d0;outline-offset:5px}
+  .ico{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--gold);font-size:17px;line-height:1}
+  button:hover .ico{transform:rotate(45deg)}
+  .ico{transition:transform .25s}
+  button.rolling .ico{animation:spin .72s ease-in-out}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .result{height:22px;margin:0;color:#b9d0c8;font-size:15px;line-height:22px}
+  .result strong{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+  footer span:last-child{color:rgba(242,196,95,.72)}
+  @media(max-width:600px){
+    .app{padding:22px 18px 20px}
+    header .meta,footer span:last-child{display:none}
+    .felt{width:250px;height:220px}
+    .felt::before{width:240px;height:240px}
+    .felt::after{width:190px;height:190px}
+    .die{width:138px;padding:18px;border-radius:23px}
+    .shade{width:136px;bottom:15px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="brand"><i></i>Lucky Six</span>
+    <span class="meta">Table No. 06</span>
+  </header>
+
+  <main>
+    <p class="eyebrow">A game of chance</p>
+    <h1>Roll the <em>dice</em>.</h1>
+    <p class="sub">One die. Six sides. A little luck.</p>
+
+    <div class="felt">
+      <span class="shade"></span>
+      <div class="die" id="die" role="img" aria-label="Die showing 5"></div>
+    </div>
+
+    <div class="controls">
+      <button id="roll" type="button">Roll dice <span class="ico" aria-hidden="true">→</span></button>
+      <p class="result" id="result" aria-live="polite">Ready when you are.</p>
+    </div>
+  </main>
+
+  <footer>
+    <span>No tricks. Just chance.</span>
+    <span>Odds · 1 in 6</span>
+  </footer>
+</div>
+
+<script>
+  const die = document.getElementById('die'),
+        result = document.getElementById('result'),
+        button = document.getElementById('roll'),
+        pips = {1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]};
+  let timer, shuffle;
+
+  function show(n) {
+    die.innerHTML = pips[n].map(i => `<i class="${n == 1 || n == 4 ? 'r' : ''}" style="grid-area:${Math.floor(i / 3) + 1}/${i % 3 + 1}"></i>`).join('');
+    die.setAttribute('aria-label', `Die showing ${n}`);
+  }
+
+  show(5);
+
+  button.addEventListener('click', () => {
+    clearTimeout(timer);
+    clearInterval(shuffle);
+
+    die.classList.remove('rolling');
+    button.classList.remove('rolling');
+    void die.offsetWidth;
+    die.classList.add('rolling');
+    button.classList.add('rolling');
+    result.textContent = 'Rolling…';
+
+    const roll = Math.floor(Math.random() * 6) + 1;
+    let face = roll;
+
+    shuffle = setInterval(() => {
+      face = face % 6 + 1;
+      show(face);
+    }, 70);
+
+    timer = setTimeout(() => {
+      clearInterval(shuffle);
+      show(roll);
+      die.classList.remove('rolling');
+      button.classList.remove('rolling');
+      result.innerHTML = `You rolled a <strong>${roll}</strong>.`;
+    }, 720);
+  });
+</script>
+</body>
+</html>
