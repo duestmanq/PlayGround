@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5ef">
+  <link rel="icon" href="data:,">
+  <title>Distance — a km &amp; miles converter</title>
+  <style>
+    :root{color-scheme:light;--ink:#172b24;--muted:#758079;--line:#e6e9e1;--paper:#fff;--bg:#f4f5ef;--green:#315d49;--lime:#d8f16a;--shadow:0 24px 70px #28392b12}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center;padding:32px 20px}
+    button,input{font:inherit}
+    .shell{width:min(100%,760px)}
+    .topline{display:flex;align-items:center;justify-content:space-between;margin:0 3px 48px}
+    .brand{display:flex;align-items:center;gap:11px;font-size:12px;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+    .brand-mark{width:34px;height:34px;border-radius:11px;background:var(--green);display:grid;place-items:center;color:var(--lime)}
+    .brand-mark svg{width:19px;height:19px}
+    .status{color:#64756b;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px}
+    .dot{width:7px;height:7px;border-radius:50%;background:#76a56b;box-shadow:0 0 0 4px #76a56b20}
+    .intro{text-align:center;margin-bottom:32px}
+    .eyebrow{font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:var(--green);font-weight:750;margin:0 0 12px}
+    h1{font-size:clamp(36px,6vw,54px);line-height:1.04;letter-spacing:-.055em;margin:0;font-weight:700}
+    .intro p{margin:15px 0 0;color:var(--muted);font-size:15px}
+    .card{background:var(--paper);border:1px solid #e8ebe4;border-radius:22px;padding:27px;box-shadow:var(--shadow)}
+    .panels{display:grid;grid-template-columns:1fr 1fr;gap:13px;position:relative}
+    .unit-panel{min-width:0;border:1px solid var(--line);border-radius:15px;padding:17px 18px 15px;background:#fff;transition:border-color .2s,box-shadow .2s}
+    .unit-panel:focus-within{border-color:#9cbaa8;box-shadow:0 0 0 3px #315d4910}
+    .panel-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+    .panel-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+    .unit-tag{font-size:11px;color:var(--green);background:#eff4ed;border-radius:6px;padding:3px 7px;font-weight:700}
+    .measure{display:flex;align-items:baseline;gap:8px}
+    .measure input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font-size:clamp(30px,5vw,41px);letter-spacing:-.06em;font-weight:650;padding:0;line-height:1.15;font-variant-numeric:tabular-nums}
+    input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;margin:0}
+    input[type=number]{appearance:textfield}
+    input::placeholder{color:#bac2ba}
+    .unit-name{font-size:13px;color:var(--muted);white-space:nowrap}
+    .swap{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border:4px solid #fff;border-radius:50%;background:var(--green);color:white;display:grid;place-items:center;cursor:pointer;transition:transform .2s,background .2s;box-shadow:0 2px 6px #172b2420}
+    .swap:hover{background:#244534;transform:translate(-50%,-50%) rotate(180deg)}
+    .swap:focus-visible,.copy:focus-visible,.preset:focus-visible{outline:3px solid #aac47e;outline-offset:3px}
+    .swap svg{width:15px;height:15px}
+    .presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:22px}
+    .presets-label{font-size:12px;color:var(--muted);margin-right:2px}
+    .preset{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;color:#4f5b54;font-size:12px;font-weight:650;cursor:pointer;transition:.18s}
+    .preset:hover{background:#f4f7f1;border-color:#cdd8cd;color:var(--green)}
+    .bottom{display:flex;align-items:center;justify-content:space-between;gap:15px;border-top:1px solid var(--line);margin-top:24px;padding-top:19px}
+    .equation{font-size:12px;color:var(--muted)}
+    .equation strong{font-weight:650;color:#536258}
+    .copy{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--lime);color:#23321b;border:0;border-radius:9px;padding:10px 13px;font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap;transition:background .18s,transform .18s}
+    .copy:hover{background:#c9e64d;transform:translateY(-1px)}
+    .copy svg{width:14px;height:14px}
+    .footnote{text-align:center;color:#8a938c;font-size:11px;margin:20px 0 0}
+    @media(max-width:560px){body{padding:24px 16px}.topline{margin-bottom:37px}.intro{margin-bottom:25px}.card{padding:19px 15px;border-radius:18px}.panels{gap:9px}.unit-panel{padding:14px 12px}.panel-label{font-size:10px}.unit-tag{font-size:10px}.measure{gap:4px}.measure input{font-size:clamp(25px,8vw,36px)}.unit-name{font-size:11px}.swap{width:34px;height:34px}.presets{gap:6px}.presets-label{width:100%;margin-bottom:1px}.bottom{align-items:flex-start}.equation{max-width:60%;line-height:1.7}.copy{padding:9px 10px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topline">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 17.5 9.5 6l4.3 12 2.4-6H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="17.5" r="1.5" fill="currentColor"/><circle cx="20" cy="12" r="1.5" fill="currentColor"/></svg></span>Waypoint</div>
+      <div class="status"><span class="dot"></span>Ready to convert</div>
+    </header>
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">A little less mental math</p>
+      <h1 id="title">Distance, made simple.</h1>
+      <p>Convert kilometers and miles, in either direction.</p>
+    </section>
+    <section class="card" aria-label="Distance converter">
+      <div class="panels">
+        <div class="unit-panel">
+          <div class="panel-top"><label class="panel-label" for="amount">From</label><span class="unit-tag" id="fromTag">KM</span></div>
+          <div class="measure"><input id="amount" type="number" min="0" step="any" value="10" inputmode="decimal" aria-label="Distance to convert"><span class="unit-name" id="fromName">kilometers</span></div>
+        </div>
+        <button class="swap" id="swap" type="button" aria-label="Swap conversion direction" title="Swap direction"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 6h11m0 0-3-3m3 3-3 3M16 14H5m0 0 3 3m-3-3 3-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="unit-panel" aria-live="polite">
+          <div class="panel-top"><span class="panel-label">To</span><span class="unit-tag" id="toTag">MI</span></div>
+          <div class="measure"><input id="result" type="text" value="6.213712" readonly aria-label="Converted distance"><span class="unit-name" id="toName">miles</span></div>
+        </div>
+      </div>
+      <div class="presets" aria-label="Quick distances">
+        <span class="presets-label">Quick try</span>
+        <button class="preset" type="button" data-value="1">1 <span class="preset-unit">km</span></button>
+        <button class="preset" type="button" data-value="5">5 <span class="preset-unit">km</span></button>
+        <button class="preset" type="button" data-value="10">10 <span class="preset-unit">km</span></button>
+        <button class="preset" type="button" data-value="42.195">42.195 <span class="preset-unit">km</span></button>
+      </div>
+      <div class="bottom">
+        <div class="equation" id="equation"><strong>1 km</strong> = 0.621371 mi</div>
+        <button class="copy" id="copy" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M13 7V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v8A1.5 1.5 0 0 0 4.5 14H7" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy result</span></button>
+      </div>
+    </section>
+    <p class="footnote">Based on the international mile · 1 mi = 1.609344 km</p>
+  </main>
+  <script>
+    (()=>{
+      const amount=document.querySelector('#amount'),result=document.querySelector('#result'),swap=document.querySelector('#swap'),copy=document.querySelector('#copy');
+      const fromTag=document.querySelector('#fromTag'),toTag=document.querySelector('#toTag'),fromName=document.querySelector('#fromName'),toName=document.querySelector('#toName'),equation=document.querySelector('#equation');
+      let reversed=false;
+      const units=()=>reversed?{from:'MI',to:'KM',fromName:'miles',toName:'kilometers',factor:1.609344}:{from:'KM',to:'MI',fromName:'kilometers',toName:'miles',factor:1/1.609344};
+      const format=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:6,useGrouping:false}).format(n);
+      function update(){
+        const u=units(),n=amount.value.trim()===''?NaN:Number(amount.value);
+        fromTag.textContent=u.from;toTag.textContent=u.to;fromName.textContent=u.fromName;toName.textContent=u.toName;
+        document.querySelectorAll('.preset-unit').forEach(el=>el.textContent=u.from.toLowerCase());
+        result.value=Number.isFinite(n)&&n>=0?format(n*u.factor):'—';
+        equation.innerHTML=`<strong>1 ${u.from.toLowerCase()}</strong> = ${format(u.factor)} ${u.to.toLowerCase()}`;
+        copy.disabled=result.value==='—';copy.style.opacity=copy.disabled?'.5':'1';
+      }
+      amount.addEventListener('input',update);
+      document.querySelectorAll('.preset').forEach(button=>button.addEventListener('click',()=>{amount.value=button.dataset.value;update();amount.focus()}));
+      swap.addEventListener('click',()=>{const current=Number(result.value.replace(/,/g,''));reversed=!reversed;if(Number.isFinite(current)&&result.value!=='—')amount.value=format(current);update()});
+      copy.addEventListener('click',async()=>{if(copy.disabled)return;const original=copy.innerHTML;try{await navigator.clipboard.writeText(`${result.value} ${units().to.toLowerCase()}`);copy.querySelector('span').textContent='Copied!';setTimeout(()=>copy.innerHTML=original,1300)}catch{copy.querySelector('span').textContent='Copy unavailable';setTimeout(()=>copy.innerHTML=original,1300)}});
+      update();
+    })();
+  </script>
+</body>
+</html>
